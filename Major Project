@@ -1,0 +1,43 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score, classification_report
+
+data = {
+    'text': [
+        "Breaking news: Local man wins lottery!",
+        "Congratulations! You won a free iPhone, click here!",
+        "Sports update: Team A defeats Team B in final match.",
+        "Earn $5000 a week from home, no experience needed!",
+        "Weather today: Sunny with a chance of showers.",
+        "Limited time offer! Get cheap meds online now!",
+        "New movie released this weekend, critics love it.",
+        "You have been selected for a prize, claim now!",
+    ],
+    'label': ['ham', 'spam', 'ham', 'spam', 'ham', 'spam', 'ham', 'spam']  # ham = not spam
+}
+
+df = pd.DataFrame(data)
+
+X_train, X_test, y_train, y_test = train_test_split(df['text'], df['label'], test_size=0.3, random_state=42)
+
+vectorizer = TfidfVectorizer(stop_words='english')
+X_train_vectors = vectorizer.fit_transform(X_train)
+X_test_vectors = vectorizer.transform(X_test)
+
+model = MultinomialNB()
+model.fit(X_train_vectors, y_train)
+
+y_pred = model.predict(X_test_vectors)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+
+def predict_news(text):
+    vector = vectorizer.transform([text])
+    prediction = model.predict(vector)[0]
+    return prediction
+
+sample_news = "Exclusive offer! Win a brand new car by clicking this link!"
+print(f"\nSample News Prediction: '{sample_news}' -> {predict_news(sample_news)}")
